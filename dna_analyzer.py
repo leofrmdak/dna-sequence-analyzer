@@ -3,6 +3,31 @@ import os
 DEFAULT_FILE = "sequences.txt"
 
 
+class SequenceValidator:
+    def __init__(self):
+        self.allowed_bases = "ACGT"
+
+    def clean(self, text):
+        return text.strip().upper()
+
+    def check_id(self, seq_id, existing_ids):
+        if seq_id == "":
+            return "The ID cannot be empty."
+        if "," in seq_id:
+            return "The ID cannot contain a comma."
+        if seq_id in existing_ids:
+            return "The ID '" + seq_id + "' already exists."
+        return ""
+
+    def check_bases(self, bases):
+        if bases == "":
+            return "The sequence cannot be empty."
+        for letter in bases:
+            if letter not in self.allowed_bases:
+                return "Invalid letter '" + letter + "'. Only A, C, G and T are allowed."
+        return ""
+
+
 class DNASequence:
     def __init__(self, seq_id, bases):
         self.seq_id = seq_id
@@ -12,18 +37,40 @@ class DNASequence:
 class SequenceCollection:
     def __init__(self):
         self.sequences = {}
+        self.validator = SequenceValidator()
+
+    def add_sequence(self, seq_id, text):
+        seq_id = seq_id.strip()
+        error = self.validator.check_id(seq_id, self.sequences)
+        if error != "":
+            return False, error
+
+        bases = self.validator.clean(text)
+        error = self.validator.check_bases(bases)
+        if error != "":
+            return False, error
+
+        self.sequences[seq_id] = DNASequence(seq_id, bases)
+        return True, "Sequence '" + seq_id + "' added (" + str(len(bases)) + " bases)."
 
     def has_sequence(self, seq_id):
         return seq_id in self.sequences
 
+    def remove_sequence(self, seq_id):
+        seq_id = seq_id.strip()
+        if seq_id not in self.sequences:
+            return False, "No sequence with ID '" + seq_id + "'."
+        del self.sequences[seq_id]
+        return True, "Sequence '" + seq_id + "' deleted."
+
 
 def create_sample_collection():
     collection = SequenceCollection()
-    collection.sequences["S1"] = DNASequence("S1", "ATGCGTACGTTAGC")
-    collection.sequences["S2"] = DNASequence("S2", "GGGCCCGGGCCC")
-    collection.sequences["S3"] = DNASequence("S3", "AAAA")
-    collection.sequences["S4"] = DNASequence("S4", "ATATATGCGCATAT")
-    collection.sequences["S5"] = DNASequence("S5", "ATGC")
+    collection.add_sequence("S1", "ATGCGTACGTTAGC")
+    collection.add_sequence("S2", "GGGCCCGGGCCC")
+    collection.add_sequence("S3", "AAAA")
+    collection.add_sequence("S4", "ATATATGCGCATAT")
+    collection.add_sequence("S5", "ATGC")
     return collection
 
 
@@ -63,6 +110,40 @@ def ask_for_sequence(collection):
         print("No sequence with ID '" + seq_id + "'. Try again.")
 
 
+def add_sequence_option(collection):
+    while True:
+        seq_id = input("New sequence ID (press Enter to cancel): ").strip()
+        if seq_id == "":
+            print("Cancelled.")
+            return
+        error = collection.validator.check_id(seq_id, collection.sequences)
+        if error == "":
+            break
+        print(error + " Try again.")
+
+    while True:
+        text = input("DNA sequence (A, C, G, T only; Enter to cancel): ")
+        if text.strip() == "":
+            print("Cancelled.")
+            return
+        bases = collection.validator.clean(text)
+        error = collection.validator.check_bases(bases)
+        if error == "":
+            break
+        print(error + " Try again.")
+
+    ok, message = collection.add_sequence(seq_id, bases)
+    print(message)
+
+
+def delete_option(collection):
+    seq = ask_for_sequence(collection)
+    if seq is None:
+        return
+    ok, message = collection.remove_sequence(seq.seq_id)
+    print(message)
+
+
 def main():
     collection = create_sample_collection()
     print("Welcome! " + str(len(collection.sequences)) + " sample sequences are loaded.")
@@ -72,7 +153,11 @@ def main():
         show_menu()
         choice = get_menu_choice()
 
-        if choice == "9":
+        if choice == "1":
+            add_sequence_option(collection)
+        elif choice == "6":
+            delete_option(collection)
+        elif choice == "9":
             print("Goodbye!")
             running = False
         else:
