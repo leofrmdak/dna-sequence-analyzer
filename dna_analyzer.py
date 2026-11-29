@@ -96,6 +96,116 @@ class SequenceCollection:
         return rows
 
 
+class FileManager:
+
+    def __init__(self, filename=DEFAULT_FILE):
+
+        self.filename = filename
+
+ 
+
+    def save(self, collection):
+
+        try:
+
+            file = open(self.filename, "w")
+
+            for seq_id in collection.sequences:
+
+                seq = collection.sequences[seq_id]
+
+                file.write(seq.seq_id + "," + seq.bases + "\n")
+
+            file.close()
+
+            return True, "Saved " + str(len(collection.sequences)) + " sequence(s) to '" + self.filename + "'."
+
+        except OSError as e:
+
+            return False, "Could not save file: " + str(e)
+
+ 
+
+    def load(self, collection):
+
+        if not os.path.exists(self.filename):
+
+            return False, "File '" + self.filename + "' was not found."
+
+        try:
+
+            file = open(self.filename, "r")
+
+            lines = file.readlines()
+
+            file.close()
+
+        except OSError as e:
+
+            return False, "Could not read file: " + str(e)
+
+ 
+
+        new_sequences = {}
+
+        loaded = 0
+
+        skipped = 0
+
+        for line in lines:
+
+            line = line.strip()
+
+            if line == "":
+
+                continue
+
+            parts = line.split(",")
+
+            if len(parts) != 2:
+
+                skipped += 1
+
+                continue
+
+            seq_id = parts[0].strip()
+
+            bases = collection.validator.clean(parts[1])
+
+            if seq_id == "" or "," in seq_id or seq_id in new_sequences:
+
+                skipped += 1
+
+                continue
+
+            if collection.validator.check_bases(bases) != "":
+
+                skipped += 1
+
+                continue
+
+            new_sequences[seq_id] = DNASequence(seq_id, bases)
+
+            loaded += 1
+
+ 
+
+        if loaded == 0:
+
+            return False, "No valid sequences found in '" + self.filename + "'."
+
+ 
+
+        collection.sequences = new_sequences
+
+        msg = "Loaded " + str(loaded) + " sequence(s) from '" + self.filename + "'."
+
+        if skipped > 0:
+
+            msg += " Skipped " + str(skipped) + " invalid line(s)."
+
+        return True, msg
+
 
 def create_sample_collection():
     collection = SequenceCollection()
@@ -206,8 +316,26 @@ def list_option(collection):
               format(str(row[4]), "<5") + format(str(row[5]), "<5") +
               format(row[6], ".2f") + "%")
 
+
+
+def save_option(collection, file_manager):
+
+    ok, message = file_manager.save(collection)
+
+    print(message)
+
+ 
+
+ 
+
+def load_option(collection, file_manager):
+
+    ok, message = file_manager.load(collection)
+
+    print(message)
 def main():
     collection = create_sample_collection()
+    file_manager = FileManager()
     print("Welcome! " + str(len(collection.sequences)) + " sample sequences are loaded.")
 
     running = True
@@ -224,6 +352,13 @@ def main():
         elif choice == "5":
             list_option(collection)
 
+        elif choice == "7":
+
+            save_option(collection, file_manager)
+
+        elif choice == "8":
+
+            load_option(collection, file_manager)
         elif choice == "9":
             print("Goodbye!")
             running = False
