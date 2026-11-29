@@ -32,8 +32,8 @@ class DNASequence:
     def __init__(self, seq_id, bases):
         self.seq_id = seq_id
         self.bases = bases
-        def length(self):
-        return len(self.bases)
+    def length(self):
+            return len(self.bases)
  
     def count_bases(self):
         counts = {"A": 0, "C": 0, "G": 0, "T": 0}
@@ -79,7 +79,7 @@ class SequenceCollection:
             return False, "No sequence with ID '" + seq_id + "'."
         del self.sequences[seq_id]
         return True, "Sequence '" + seq_id + "' deleted."
-            def summary_rows(self):
+    def summary_rows(self):
         rows = []
         for seq_id in self.sequences:
             seq = self.sequences[seq_id]
