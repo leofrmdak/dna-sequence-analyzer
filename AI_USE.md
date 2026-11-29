@@ -15,10 +15,17 @@
 - **Work done yourself:** Wrote and tested `SequenceValidator` (`clean`, `check_id`, `check_bases`), `SequenceCollection` (`add_sequence`, `remove_sequence`), and the menu input handlers in Spyder, and merged Issue #1 via the `leo-validation` branch.
 
 ## Antoine Srour
-- **Tool used:** 
-- **Question asked:** 
-- **Help received:** 
-- **Work done yourself:**
+1.
+- **Tool used:** ChatGPT
+- **Question asked:** How can I count the A, C, G, and T bases in a sequence and calculate its GC percentage?
+- **Help received:** Received hints on using a dictionary to count each base, then adding the G and C counts and dividing by the sequence length to find the GC percentage.
+- **Work done yourself:** Wrote the `count_bases()` and `gc_percentage()` methods and handled the empty-sequence case.
+
+2.
+- **Tool used:** ChatGPT
+- **Question asked:** How can I display a sequence’s analysis and format a summary of multiple sequences in columns?
+- **Help received:** Received suggestions for printing the sequence ID, length, base counts, and GC percentage, and using `format()` to align the summary table.
+- **Work done yourself:** Wrote the `analyze_option()` and `list_option()` functions and connected them to the menu.
 
 - ## Hady
 - **Tool used:** Gemini
