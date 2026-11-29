@@ -34,7 +34,7 @@
 - **Work done yourself:**
 
 ## Clovis
-- **Tool used:** Gemini
-- **Question asked:** 
-- **Help received:** 
-- **Work done yourself:** 
+- **Tool used:** ChatGPT
+- **Question asked:** How do I add the code from the project guide and submit my changes on GitHub?
+- **Help received:** Guided me through choosing my branch, placing the code blocks, committing changes, and creating and merging a pull request.
+- **Work done yourself:** Added the four code blocks from the guide to dna_analyzer.py, committed the changes, and opened and merged PR #9.
