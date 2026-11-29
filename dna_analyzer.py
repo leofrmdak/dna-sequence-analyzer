@@ -32,6 +32,23 @@ class DNASequence:
     def __init__(self, seq_id, bases):
         self.seq_id = seq_id
         self.bases = bases
+        def length(self):
+        return len(self.bases)
+ 
+    def count_bases(self):
+        counts = {"A": 0, "C": 0, "G": 0, "T": 0}
+        for base in self.bases:
+            if base in counts:
+                counts[base] += 1
+        return counts
+ 
+    def gc_percentage(self):
+        if len(self.bases) == 0:
+            return 0.0
+        counts = self.count_bases()
+        gc = counts["G"] + counts["C"]
+        return (gc / len(self.bases)) * 100
+
 
 
 class SequenceCollection:
@@ -62,6 +79,22 @@ class SequenceCollection:
             return False, "No sequence with ID '" + seq_id + "'."
         del self.sequences[seq_id]
         return True, "Sequence '" + seq_id + "' deleted."
+            def summary_rows(self):
+        rows = []
+        for seq_id in self.sequences:
+            seq = self.sequences[seq_id]
+            counts = seq.count_bases()
+            rows.append((
+                seq.seq_id,
+                seq.length(),
+                counts["A"],
+                counts["C"],
+                counts["G"],
+                counts["T"],
+                seq.gc_percentage()
+            ))
+        return rows
+
 
 
 def create_sample_collection():
@@ -144,6 +177,35 @@ def delete_option(collection):
     print(message)
 
 
+
+def analyze_option(collection):
+    seq = ask_for_sequence(collection)
+    if seq is None:
+        return
+    counts = seq.count_bases()
+    print()
+    print("Analysis for " + seq.seq_id + " (" + seq.bases + "):")
+    print("Length: " + str(seq.length()))
+    print("Counts: A=" + str(counts["A"]) + ", C=" + str(counts["C"]) +
+          ", G=" + str(counts["G"]) + ", T=" + str(counts["T"]))
+    print("GC%: " + format(seq.gc_percentage(), ".2f") + "%")
+ 
+ 
+def list_option(collection):
+    rows = collection.summary_rows()
+    if len(rows) == 0:
+        print("No sequences stored.")
+        return
+    print()
+    print(format("ID", "<8") + format("Len", "<6") + format("A", "<5") +
+          format("C", "<5") + format("G", "<5") + format("T", "<5") + "GC%")
+    print("-" * 42)
+    for row in rows:
+        print(format(row[0], "<8") + format(str(row[1]), "<6") +
+              format(str(row[2]), "<5") + format(str(row[3]), "<5") +
+              format(str(row[4]), "<5") + format(str(row[5]), "<5") +
+              format(row[6], ".2f") + "%")
+
 def main():
     collection = create_sample_collection()
     print("Welcome! " + str(len(collection.sequences)) + " sample sequences are loaded.")
@@ -157,6 +219,11 @@ def main():
             add_sequence_option(collection)
         elif choice == "6":
             delete_option(collection)
+        elif choice == "2":
+            analyze_option(collection)
+        elif choice == "5":
+            list_option(collection)
+
         elif choice == "9":
             print("Goodbye!")
             running = False
