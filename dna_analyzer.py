@@ -32,8 +32,27 @@ class DNASequence:
     def __init__(self, seq_id, bases):
         self.seq_id = seq_id
         self.bases = bases
+        
+        
+    def find_pattern(self, pattern):
+        positions = []
+        step = len(pattern)
+        if step == 0 or step > len(self.bases):
+            return positions
+        for i in range(len(self.bases) - step + 1):
+            if self.bases[i:i + step] == pattern:
+                positions.append(i)
+        return positions
+
+    def reverse_complement(self):
+        pairs = {"A": "T", "T": "A", "C": "G", "G": "C"}
+        result = ""
+        for base in reversed(self.bases):
+            result += pairs[base]
+        return result
+        
     def length(self):
-            return len(self.bases)
+        return len(self.bases)
  
     def count_bases(self):
         counts = {"A": 0, "C": 0, "G": 0, "T": 0}
@@ -95,116 +114,6 @@ class SequenceCollection:
             ))
         return rows
 
-
-class FileManager:
-
-    def __init__(self, filename=DEFAULT_FILE):
-
-        self.filename = filename
-
- 
-
-    def save(self, collection):
-
-        try:
-
-            file = open(self.filename, "w")
-
-            for seq_id in collection.sequences:
-
-                seq = collection.sequences[seq_id]
-
-                file.write(seq.seq_id + "," + seq.bases + "\n")
-
-            file.close()
-
-            return True, "Saved " + str(len(collection.sequences)) + " sequence(s) to '" + self.filename + "'."
-
-        except OSError as e:
-
-            return False, "Could not save file: " + str(e)
-
- 
-
-    def load(self, collection):
-
-        if not os.path.exists(self.filename):
-
-            return False, "File '" + self.filename + "' was not found."
-
-        try:
-
-            file = open(self.filename, "r")
-
-            lines = file.readlines()
-
-            file.close()
-
-        except OSError as e:
-
-            return False, "Could not read file: " + str(e)
-
- 
-
-        new_sequences = {}
-
-        loaded = 0
-
-        skipped = 0
-
-        for line in lines:
-
-            line = line.strip()
-
-            if line == "":
-
-                continue
-
-            parts = line.split(",")
-
-            if len(parts) != 2:
-
-                skipped += 1
-
-                continue
-
-            seq_id = parts[0].strip()
-
-            bases = collection.validator.clean(parts[1])
-
-            if seq_id == "" or "," in seq_id or seq_id in new_sequences:
-
-                skipped += 1
-
-                continue
-
-            if collection.validator.check_bases(bases) != "":
-
-                skipped += 1
-
-                continue
-
-            new_sequences[seq_id] = DNASequence(seq_id, bases)
-
-            loaded += 1
-
- 
-
-        if loaded == 0:
-
-            return False, "No valid sequences found in '" + self.filename + "'."
-
- 
-
-        collection.sequences = new_sequences
-
-        msg = "Loaded " + str(loaded) + " sequence(s) from '" + self.filename + "'."
-
-        if skipped > 0:
-
-            msg += " Skipped " + str(skipped) + " invalid line(s)."
-
-        return True, msg
 
 
 def create_sample_collection():
@@ -316,26 +225,44 @@ def list_option(collection):
               format(str(row[4]), "<5") + format(str(row[5]), "<5") +
               format(row[6], ".2f") + "%")
 
+def pattern_option(collection):
+    seq = ask_for_sequence(collection)
+    if seq is None:
+        return
+    while True:
+        text = input("Pattern to search (A, C, G, T only; Enter to cancel): ")
+        if text.strip() == "":
+            print("Cancelled.")
+            return
+        pattern = collection.validator.clean(text)
+        error = collection.validator.check_bases(pattern)
+        if error == "":
+            break
+        print(error + " Try again.")
+
+    positions = seq.find_pattern(pattern)
+    if len(positions) == 0:
+        print("Pattern '" + pattern + "' not found in " + seq.seq_id + ".")
+    else:
+        pos_text = ", ".join(str(p) for p in positions)
+        print("Pattern '" + pattern + "' found in " + seq.seq_id +
+              " at index(es): " + pos_text)
 
 
-def save_option(collection, file_manager):
+def reverse_complement_option(collection):
+    seq = ask_for_sequence(collection)
+    if seq is None:
+        return
+    rev_comp = seq.reverse_complement()
+    print()
+    print("Original (" + seq.seq_id + "): " + seq.bases)
+    print("Reverse complement: " + rev_comp)
 
-    ok, message = file_manager.save(collection)
 
-    print(message)
 
- 
 
- 
-
-def load_option(collection, file_manager):
-
-    ok, message = file_manager.load(collection)
-
-    print(message)
 def main():
     collection = create_sample_collection()
-    file_manager = FileManager()
     print("Welcome! " + str(len(collection.sequences)) + " sample sequences are loaded.")
 
     running = True
@@ -351,14 +278,11 @@ def main():
             analyze_option(collection)
         elif choice == "5":
             list_option(collection)
+        elif choice == "3":
+            pattern_option(collection)
+        elif choice == "4":
+            reverse_complement_option(collection)
 
-        elif choice == "7":
-
-            save_option(collection, file_manager)
-
-        elif choice == "8":
-
-            load_option(collection, file_manager)
         elif choice == "9":
             print("Goodbye!")
             running = False
