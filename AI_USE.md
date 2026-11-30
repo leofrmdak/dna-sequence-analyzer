@@ -27,11 +27,12 @@
 - **Help received:** Received suggestions for printing the sequence ID, length, base counts, and GC percentage, and using `format()` to align the summary table.
 - **Work done yourself:** Wrote the `analyze_option()` and `list_option()` functions and connected them to the menu.
 
-- ## Hady
-- **Tool used:** Gemini
-- **Question asked:** 
-- **Help received:** 
-- **Work done yourself:**
+## Hady
+- **Tool used:** ChatGPT
+- **Question asked:** How to implement pattern search and reverse complement and use GitHub?
+- **Help received:** Received Python code, indentation corrections, and guidance on branches, commits, and restoring FileManager.
+- **Work done yourself:** Added the provided code, corrected indentation, created my personal branch, and integrated the updated Python file.
+
 
 ## Clovis
 - **Tool used:** ChatGPT
